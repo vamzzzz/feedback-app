@@ -1,236 +1,433 @@
 <!doctype html>
 <html lang="en">
+
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Session feedback</title>
-<style>
-:root {
-  --bg: #f4f6f8; --card: #ffffff; --ink: #14213d; --muted: #5b6678;
-  --line: #dde2ea; --star: #f2a900; --star-off: #cfd6e0; --accent: #0f766e; --accent-ink: #ffffff;
-  color-scheme: light;
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #0e1522; --card: #172033; --ink: #eef2f8; --muted: #9aa7bb;
-    --line: #26324a; --star: #f5b82e; --star-off: #3a4764; --accent: #2dd4bf; --accent-ink: #06201d;
-    color-scheme: dark;
-  }
-}
-* { box-sizing: border-box; }
-body {
-  margin: 0; background: var(--bg); color: var(--ink);
-  font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  padding: max(16px, env(safe-area-inset-top)) 16px max(24px, env(safe-area-inset-bottom));
-}
-main { max-width: 560px; margin: 0 auto; display: grid; gap: 16px; }
-h1 { font-size: 1.6rem; line-height: 1.2; margin: 8px 0 0; }
-.card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 20px; }
-h2 { font-size: 1rem; margin: 0 0 12px; }
-.stars { display: flex; gap: 4px; justify-content: space-between; }
-.stars button {
-  flex: 1; min-height: 56px; border: 0; background: none; cursor: pointer;
-  font-size: 2.4rem; line-height: 1; color: var(--star-off); border-radius: 12px;
-}
-.stars button.on { color: var(--star); }
-:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
-.hint { color: var(--muted); font-size: .9rem; min-height: 1.4em; margin: 6px 0 0; }
-textarea {
-  width: 100%; min-height: 96px; margin-top: 8px; padding: 12px; resize: vertical;
-  font: inherit; color: inherit; background: var(--bg);
-  border: 1px solid var(--line); border-radius: 12px;
-}
-.submit {
-  width: 100%; margin-top: 12px; min-height: 52px; border: 0; border-radius: 12px;
-  background: var(--accent); color: var(--accent-ink); font: inherit; font-weight: 600; cursor: pointer;
-}
-.submit:disabled { opacity: .45; cursor: not-allowed; }
-.error { color: #c0392b; margin: 8px 0 0; min-height: 1.4em; }
-.thanks { text-align: center; padding: 8px 0; }
-.thanks strong { display: block; font-size: 1.2rem; margin-bottom: 4px; }
-.summary { display: grid; grid-template-columns: auto 1fr; gap: 20px; align-items: center; }
-.avg { text-align: center; }
-.avg .num { font-size: 3rem; font-weight: 700; line-height: 1; }
-.avg .count { color: var(--muted); font-size: .9rem; }
-.bars { display: grid; gap: 6px; }
-.bar { display: grid; grid-template-columns: 1.4rem 1fr 2rem; gap: 8px; align-items: center; font-size: .85rem; color: var(--muted); }
-.bar .track { height: 8px; background: var(--bg); border-radius: 4px; overflow: hidden; }
-.bar .fill { height: 100%; background: var(--star); width: 0; transition: width .3s; }
-.bar span:last-child { text-align: right; }
-ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
-li { padding-bottom: 12px; border-bottom: 1px solid var(--line); }
-li:last-child { border-bottom: 0; padding-bottom: 0; }
-li .meta { display: flex; justify-content: space-between; color: var(--muted); font-size: .85rem; }
-li .meta .s { color: var(--star); letter-spacing: 2px; }
-li p { margin: 4px 0 0; overflow-wrap: anywhere; white-space: pre-wrap; }
-.empty { color: var(--muted); }
-@media (prefers-reduced-motion: reduce) { .bar .fill { transition: none; } }
-</style>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Session feedback</title>
+    <style>
+        :root {
+            --bg: #f4f6f8;
+            --card: #ffffff;
+            --ink: #14213d;
+            --muted: #5b6678;
+            --line: #dde2ea;
+            --star: #f2a900;
+            --star-off: #cfd6e0;
+            --accent: #0f766e;
+            --accent-ink: #ffffff;
+            color-scheme: light;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg: #0e1522;
+                --card: #172033;
+                --ink: #eef2f8;
+                --muted: #9aa7bb;
+                --line: #26324a;
+                --star: #f5b82e;
+                --star-off: #3a4764;
+                --accent: #2dd4bf;
+                --accent-ink: #06201d;
+                color-scheme: dark;
+            }
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--ink);
+            font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+            padding: max(16px, env(safe-area-inset-top)) 16px max(24px, env(safe-area-inset-bottom));
+        }
+
+        main {
+            max-width: 560px;
+            margin: 0 auto;
+            display: grid;
+            gap: 16px;
+        }
+
+        h1 {
+            font-size: 1.6rem;
+            line-height: 1.2;
+            margin: 8px 0 0;
+        }
+
+        .card {
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            padding: 20px;
+        }
+
+        h2 {
+            font-size: 1rem;
+            margin: 0 0 12px;
+        }
+
+        .stars {
+            display: flex;
+            gap: 4px;
+            justify-content: space-between;
+        }
+
+        .stars button {
+            flex: 1;
+            min-height: 56px;
+            border: 0;
+            background: none;
+            cursor: pointer;
+            font-size: 2.4rem;
+            line-height: 1;
+            color: var(--star-off);
+            border-radius: 12px;
+        }
+
+        .stars button.on {
+            color: var(--star);
+        }
+
+        :focus-visible {
+            outline: 3px solid var(--accent);
+            outline-offset: 2px;
+        }
+
+        .hint {
+            color: var(--muted);
+            font-size: .9rem;
+            min-height: 1.4em;
+            margin: 6px 0 0;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 96px;
+            margin-top: 8px;
+            padding: 12px;
+            resize: vertical;
+            font: inherit;
+            color: inherit;
+            background: var(--bg);
+            border: 1px solid var(--line);
+            border-radius: 12px;
+        }
+
+        .submit {
+            width: 100%;
+            margin-top: 12px;
+            min-height: 52px;
+            border: 0;
+            border-radius: 12px;
+            background: var(--accent);
+            color: var(--accent-ink);
+            font: inherit;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .submit:disabled {
+            opacity: .45;
+            cursor: not-allowed;
+        }
+
+        .error {
+            color: #c0392b;
+            margin: 8px 0 0;
+            min-height: 1.4em;
+        }
+
+        .thanks {
+            text-align: center;
+            padding: 8px 0;
+        }
+
+        .thanks strong {
+            display: block;
+            font-size: 1.2rem;
+            margin-bottom: 4px;
+        }
+
+        .summary {
+            display: grid;
+            grid-template-columns: auto 1fr;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .avg {
+            text-align: center;
+        }
+
+        .avg .num {
+            font-size: 3rem;
+            font-weight: 700;
+            line-height: 1;
+        }
+
+        .avg .count {
+            color: var(--muted);
+            font-size: .9rem;
+        }
+
+        .bars {
+            display: grid;
+            gap: 6px;
+        }
+
+        .bar {
+            display: grid;
+            grid-template-columns: 1.4rem 1fr 2rem;
+            gap: 8px;
+            align-items: center;
+            font-size: .85rem;
+            color: var(--muted);
+        }
+
+        .bar .track {
+            height: 8px;
+            background: var(--bg);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .bar .fill {
+            height: 100%;
+            background: var(--star);
+            width: 0;
+            transition: width .3s;
+        }
+
+        .bar span:last-child {
+            text-align: right;
+        }
+
+        ul {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            display: grid;
+            gap: 12px;
+        }
+
+        li {
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--line);
+        }
+
+        li:last-child {
+            border-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        li .meta {
+            display: flex;
+            justify-content: space-between;
+            color: var(--muted);
+            font-size: .85rem;
+        }
+
+        li .meta .s {
+            color: var(--star);
+            letter-spacing: 2px;
+        }
+
+        li p {
+            margin: 4px 0 0;
+            overflow-wrap: anywhere;
+            white-space: pre-wrap;
+        }
+
+        .empty {
+            color: var(--muted);
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .bar .fill {
+                transition: none;
+            }
+        }
+    </style>
 </head>
+
 <body>
-<main>
-  <h1 id="title">How was today's session?</h1>
+    <main>
+        <h1 id="title">How was today's session?</h1>
 
-  <section class="card">
-    <div id="form">
-      <h2>Your rating</h2>
-      <div class="stars" id="stars" role="radiogroup" aria-label="Rating from 1 to 5 stars"></div>
-      <p class="hint" id="hint">Tap a star to rate.</p>
-      <label for="comment" class="hint" style="display:block;margin-top:12px">Comment (optional)</label>
-      <textarea id="comment" maxlength="500" placeholder="What worked well? What should change?"></textarea>
-      <p class="error" id="error" role="alert"></p>
-      <button class="submit" id="send" disabled>Send feedback</button>
-    </div>
-    <div class="thanks" id="thanks" hidden>
-      <strong>Thanks for your feedback.</strong>
-      <span class="hint">It now counts in the average below.</span>
-    </div>
-  </section>
+        <section class="card">
+            <div id="form">
+                <h2>Your rating</h2>
+                <div class="stars" id="stars" role="radiogroup" aria-label="Rating from 1 to 5 stars"></div>
+                <p class="hint" id="hint">Tap a star to rate.</p>
+                <label for="comment" class="hint" style="display:block;margin-top:12px">Comment (optional)</label>
+                <textarea id="comment" maxlength="500" placeholder="What worked well? What should change?"></textarea>
+                <p class="error" id="error" role="alert"></p>
+                <button class="submit" id="send" disabled>Send feedback</button>
+            </div>
+            <div class="thanks" id="thanks" hidden>
+                <strong>Thanks for your feedback.</strong>
+                <span class="hint">It now counts in the average below.</span>
+            </div>
+        </section>
 
-  <section class="card">
-    <h2>Class rating</h2>
-    <div class="summary">
-      <div class="avg"><div class="num" id="avg">–</div><div class="count" id="count">No responses yet</div></div>
-      <div class="bars" id="bars"></div>
-    </div>
-  </section>
+        <section class="card">
+            <h2>Class rating</h2>
+            <div class="summary">
+                <div class="avg">
+                    <div class="num" id="avg">–</div>
+                    <div class="count" id="count">No responses yet</div>
+                </div>
+                <div class="bars" id="bars"></div>
+            </div>
+        </section>
 
-  <section class="card">
-    <h2>Recent comments</h2>
-    <ul id="comments"><li class="empty">No comments yet. Be the first.</li></ul>
-  </section>
-</main>
+        <section class="card">
+            <h2>Recent comments</h2>
+            <ul id="comments">
+                <li class="empty">No comments yet. Be the first.</li>
+            </ul>
+        </section>
+    </main>
 
-<script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import { getFirestore, collection, addDoc, query, orderBy, onSnapshot, serverTimestamp }
-  from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+        import { getFirestore, collection, addDoc, query, orderBy, onSnapshot, serverTimestamp }
+            from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
-// 1) Paste your Firebase web app config here (Project settings > Your apps > Web app).
-const firebaseConfig = {
-  apiKey: "YOUR_API_KEY",
-  authDomain: "YOUR_PROJECT.firebaseapp.com",
-  projectId: "YOUR_PROJECT_ID",
-  appId: "YOUR_APP_ID"
-};
+        // 1) Paste your Firebase web app config here (Project settings > Your apps > Web app).
+        const firebaseConfig = {
+            apiKey: "AIzaSyBAWA1twFbDxvLmfSuO7zMKR4Mgzn-Ia70",
+            authDomain: "feedback-app-20fe1.firebaseapp.com",
+            projectId: "feedback-app-20fe1",
+            storageBucket: "feedback-app-20fe1.firebasestorage.app",
+            messagingSenderId: "359957947194",
+            appId: "1:359957947194:web:c77bd0f996fa1fb3aea603"
+        };
 
-// 2) Each class gets its own link: ?s=go-day3&title=Go%20Day%203
-const params = new URLSearchParams(location.search);
-const sid = (params.get("s") || "default").toLowerCase().replace(/[^a-z0-9_-]/g, "").slice(0, 40) || "default";
-const title = (params.get("title") || "How was today's session?").slice(0, 80);
 
-const LABELS = ["Poor", "Fair", "Good", "Very good", "Excellent"];
-const KEY = "feedback-submitted:" + sid;
-let rating = 0, last = [];
+        // 2) Each class gets its own link: ?s=go-day3&title=Go%20Day%203
+        const params = new URLSearchParams(location.search);
+        const sid = (params.get("s") || "default").toLowerCase().replace(/[^a-z0-9_-]/g, "").slice(0, 40) || "default";
+        const title = (params.get("title") || "How was today's session?").slice(0, 80);
 
-function el(tag, cls, text) {
-  const n = document.createElement(tag);
-  if (cls) n.className = cls;
-  if (text !== undefined) n.textContent = text;
-  return n;
-}
-const $ = (id) => document.getElementById(id);
-$("title").textContent = title;
-document.title = title;
+        const LABELS = ["Poor", "Fair", "Good", "Very good", "Excellent"];
+        const KEY = "feedback-submitted:" + sid;
+        let rating = 0, last = [];
 
-const buttons = [];
-for (let v = 1; v <= 5; v++) {
-  const b = el("button", "", "\u2605");
-  b.type = "button";
-  b.setAttribute("role", "radio");
-  b.setAttribute("aria-checked", "false");
-  b.setAttribute("aria-label", v + (v === 1 ? " star" : " stars") + ", " + LABELS[v - 1]);
-  b.addEventListener("click", () => {
-    rating = v;
-    buttons.forEach((x, i) => {
-      x.classList.toggle("on", i < v);
-      x.setAttribute("aria-checked", String(i === v - 1));
-    });
-    $("hint").textContent = v + " of 5: " + LABELS[v - 1];
-    $("send").disabled = false;
-  });
-  $("stars").appendChild(b);
-  buttons.push(b);
-}
+        function el(tag, cls, text) {
+            const n = document.createElement(tag);
+            if (cls) n.className = cls;
+            if (text !== undefined) n.textContent = text;
+            return n;
+        }
+        const $ = (id) => document.getElementById(id);
+        $("title").textContent = title;
+        document.title = title;
 
-const fills = {}, nums = {};
-for (let s = 5; s >= 1; s--) {
-  const row = el("div", "bar"), track = el("div", "track"), fill = el("div", "fill"), n = el("span", "", "0");
-  track.appendChild(fill);
-  row.append(el("span", "", String(s)), track, n);
-  $("bars").appendChild(row);
-  fills[s] = fill; nums[s] = n;
-}
+        const buttons = [];
+        for (let v = 1; v <= 5; v++) {
+            const b = el("button", "", "\u2605");
+            b.type = "button";
+            b.setAttribute("role", "radio");
+            b.setAttribute("aria-checked", "false");
+            b.setAttribute("aria-label", v + (v === 1 ? " star" : " stars") + ", " + LABELS[v - 1]);
+            b.addEventListener("click", () => {
+                rating = v;
+                buttons.forEach((x, i) => {
+                    x.classList.toggle("on", i < v);
+                    x.setAttribute("aria-checked", String(i === v - 1));
+                });
+                $("hint").textContent = v + " of 5: " + LABELS[v - 1];
+                $("send").disabled = false;
+            });
+            $("stars").appendChild(b);
+            buttons.push(b);
+        }
 
-function ago(d) {
-  const sec = Math.max(0, (Date.now() - d.getTime()) / 1000);
-  if (sec < 60) return "just now";
-  if (sec < 3600) return Math.floor(sec / 60) + " min ago";
-  if (sec < 86400) return Math.floor(sec / 3600) + " h ago";
-  return d.toLocaleDateString();
-}
+        const fills = {}, nums = {};
+        for (let s = 5; s >= 1; s--) {
+            const row = el("div", "bar"), track = el("div", "track"), fill = el("div", "fill"), n = el("span", "", "0");
+            track.appendChild(fill);
+            row.append(el("span", "", String(s)), track, n);
+            $("bars").appendChild(row);
+            fills[s] = fill; nums[s] = n;
+        }
 
-function render(rows) {
-  const count = rows.length;
-  const dist = [0, 0, 0, 0, 0];
-  let total = 0;
-  rows.forEach((r) => { dist[r.rating - 1]++; total += r.rating; });
-  $("avg").textContent = count ? (total / count).toFixed(1) : "\u2013";
-  $("count").textContent = count === 0 ? "No responses yet" : count + (count === 1 ? " response" : " responses");
-  for (let s = 1; s <= 5; s++) {
-    nums[s].textContent = dist[s - 1];
-    fills[s].style.width = count ? (dist[s - 1] / count * 100) + "%" : "0";
-  }
-  const list = $("comments");
-  list.textContent = "";
-  const withText = rows.filter((r) => r.comment).slice(0, 50);
-  if (!withText.length) { list.appendChild(el("li", "empty", "No comments yet. Be the first.")); return; }
-  withText.forEach((r) => {
-    const li = el("li"), meta = el("div", "meta");
-    meta.append(el("span", "s", "\u2605".repeat(r.rating)), el("span", "", ago(r.createdAt)));
-    li.append(meta, el("p", "", r.comment));
-    list.appendChild(li);
-  });
-}
+        function ago(d) {
+            const sec = Math.max(0, (Date.now() - d.getTime()) / 1000);
+            if (sec < 60) return "just now";
+            if (sec < 3600) return Math.floor(sec / 60) + " min ago";
+            if (sec < 86400) return Math.floor(sec / 3600) + " h ago";
+            return d.toLocaleDateString();
+        }
 
-function showThanks() { $("form").hidden = true; $("thanks").hidden = false; }
-try { if (localStorage.getItem(KEY)) showThanks(); } catch (e) {}
+        function render(rows) {
+            const count = rows.length;
+            const dist = [0, 0, 0, 0, 0];
+            let total = 0;
+            rows.forEach((r) => { dist[r.rating - 1]++; total += r.rating; });
+            $("avg").textContent = count ? (total / count).toFixed(1) : "\u2013";
+            $("count").textContent = count === 0 ? "No responses yet" : count + (count === 1 ? " response" : " responses");
+            for (let s = 1; s <= 5; s++) {
+                nums[s].textContent = dist[s - 1];
+                fills[s].style.width = count ? (dist[s - 1] / count * 100) + "%" : "0";
+            }
+            const list = $("comments");
+            list.textContent = "";
+            const withText = rows.filter((r) => r.comment).slice(0, 50);
+            if (!withText.length) { list.appendChild(el("li", "empty", "No comments yet. Be the first.")); return; }
+            withText.forEach((r) => {
+                const li = el("li"), meta = el("div", "meta");
+                meta.append(el("span", "s", "\u2605".repeat(r.rating)), el("span", "", ago(r.createdAt)));
+                li.append(meta, el("p", "", r.comment));
+                list.appendChild(li);
+            });
+        }
 
-if (firebaseConfig.apiKey.startsWith("YOUR_")) {
-  $("error").textContent = "Add your Firebase config in index.html to turn this on.";
-} else {
-  const db = getFirestore(initializeApp(firebaseConfig));
-  const col = collection(db, "sessions", sid, "responses");
+        function showThanks() { $("form").hidden = true; $("thanks").hidden = false; }
+        try { if (localStorage.getItem(KEY)) showThanks(); } catch (e) { }
 
-  onSnapshot(query(col, orderBy("createdAt", "desc")), (snap) => {
-    last = snap.docs.map((d) => {
-      const x = d.data({ serverTimestamps: "estimate" });
-      return { rating: x.rating, comment: x.comment || "", createdAt: x.createdAt.toDate() };
-    });
-    render(last);
-  }, () => {
-    $("comments").textContent = "";
-    $("comments").appendChild(el("li", "empty", "Couldn't load results. Check your connection."));
-  });
-  setInterval(() => render(last), 60000);
+        if (firebaseConfig.apiKey.startsWith("YOUR_")) {
+            $("error").textContent = "Add your Firebase config in index.html to turn this on.";
+        } else {
+            const db = getFirestore(initializeApp(firebaseConfig));
+            const col = collection(db, "sessions", sid, "responses");
 
-  $("send").addEventListener("click", async () => {
-    $("error").textContent = "";
-    $("send").disabled = true;
-    try {
-      await addDoc(col, {
-        rating,
-        comment: $("comment").value.trim().slice(0, 500),
-        createdAt: serverTimestamp()
-      });
-      try { localStorage.setItem(KEY, "1"); } catch (e) {}
-      showThanks();
-    } catch (e) {
-      $("error").textContent = "Couldn't send. Check your connection and try again.";
-      $("send").disabled = false;
-    }
-  });
-}
-</script>
+            onSnapshot(query(col, orderBy("createdAt", "desc")), (snap) => {
+                last = snap.docs.map((d) => {
+                    const x = d.data({ serverTimestamps: "estimate" });
+                    return { rating: x.rating, comment: x.comment || "", createdAt: x.createdAt.toDate() };
+                });
+                render(last);
+            }, () => {
+                $("comments").textContent = "";
+                $("comments").appendChild(el("li", "empty", "Couldn't load results. Check your connection."));
+            });
+            setInterval(() => render(last), 60000);
+
+            $("send").addEventListener("click", async () => {
+                $("error").textContent = "";
+                $("send").disabled = true;
+                try {
+                    await addDoc(col, {
+                        rating,
+                        comment: $("comment").value.trim().slice(0, 500),
+                        createdAt: serverTimestamp()
+                    });
+                    try { localStorage.setItem(KEY, "1"); } catch (e) { }
+                    showThanks();
+                } catch (e) {
+                    $("error").textContent = "Couldn't send. Check your connection and try again.";
+                    $("send").disabled = false;
+                }
+            });
+        }
+    </script>
 </body>
+
 </html>
