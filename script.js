@@ -4,11 +4,14 @@ import { getFirestore, collection, addDoc, query, orderBy, onSnapshot, serverTim
 
 // 1) Paste your Firebase web app config here (Project settings > Your apps > Web app).
 const firebaseConfig = {
-  apiKey: "YOUR_API_KEY",
-  authDomain: "YOUR_PROJECT.firebaseapp.com",
-  projectId: "YOUR_PROJECT_ID",
-  appId: "YOUR_APP_ID"
+  apiKey: "AIzaSyBAWA1twFbDxvLmfSuO7zMKR4Mgzn-Ia70",
+  authDomain: "feedback-app-20fe1.firebaseapp.com",
+  projectId: "feedback-app-20fe1",
+  storageBucket: "feedback-app-20fe1.firebasestorage.app",
+  messagingSenderId: "359957947194",
+  appId: "1:359957947194:web:c77bd0f996fa1fb3aea603"
 };
+
 
 // 2) Each class gets its own link: ?s=go-day3&title=Go%20Day%203
 const params = new URLSearchParams(location.search);
@@ -121,7 +124,7 @@ function render(rows) {
 }
 
 function showThanks() { $("form").hidden = true; $("thanks").hidden = false; }
-try { if (localStorage.getItem(KEY)) showThanks(); } catch (e) {}
+try { if (localStorage.getItem(KEY)) showThanks(); } catch (e) { }
 
 if (firebaseConfig.apiKey.startsWith("YOUR_")) {
   $("error").textContent = "Add your Firebase config in index.html to turn this on.";
@@ -150,7 +153,7 @@ if (firebaseConfig.apiKey.startsWith("YOUR_")) {
         comment: $("comment").value.trim().slice(0, 500),
         createdAt: serverTimestamp()
       });
-      try { localStorage.setItem(KEY, "1"); } catch (e) {}
+      try { localStorage.setItem(KEY, "1"); } catch (e) { }
       showThanks();
     } catch (e) {
       $("error").textContent = "Couldn't send. Check your connection and try again.";
