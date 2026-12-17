@@ -1,237 +1,51 @@
 <!doctype html>
 <html lang="en">
-
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Session feedback</title>
-  <style>
-    :root {
-      color-scheme: light;
-      --bg: #eef2fb;
-      --card: #fff;
-      --ink: #172447;
-      --muted: #5a6682;
-      --line: #cfd7ea;
-      --accent: #2f4fd0;
-      --star: #f2a900
-    }
-
-    @media(prefers-color-scheme:dark) {
-      :root {
-        color-scheme: dark;
-        --bg: #0f1628;
-        --card: #18213a;
-        --ink: #eef1fb;
-        --muted: #a5b0cc;
-        --line: #323e60;
-        --accent: #5573ee;
-        --star: #ffc233
-      }
-    }
-
-    * {
-      box-sizing: border-box
-    }
-
-    body {
-      margin: 0;
-      background: var(--bg);
-      color: var(--ink);
-      font: 16px/1.5 system-ui, sans-serif
-    }
-
-    main {
-      max-width: 26rem;
-      margin: auto;
-      padding: 1.5rem 1rem
-    }
-
-    h1 {
-      font-size: 1.7rem;
-      line-height: 1.2;
-      margin: 0 0 .25rem
-    }
-
-    p {
-      color: var(--muted);
-      margin: .25rem 0
-    }
-
-    section {
-      background: var(--card);
-      border-radius: 1rem;
-      padding: 1.25rem;
-      margin-top: 1rem
-    }
-
-    fieldset {
-      border: 0;
-      padding: 0;
-      margin: 0;
-      display: flex;
-      flex-direction: row-reverse
-    }
-
-    legend {
-      font-weight: 600;
-      margin-bottom: .25rem
-    }
-
-    fieldset input {
-      position: absolute;
-      opacity: 0
-    }
-
-    fieldset label {
-      flex: 1;
-      text-align: center;
-      font-size: 2.8rem;
-      color: var(--line);
-      cursor: pointer
-    }
-
-    fieldset input:checked~label {
-      color: var(--star)
-    }
-
-    fieldset input:focus-visible+label {
-      outline: 2px solid var(--accent);
-      border-radius: .5rem
-    }
-
-    textarea,
-    button {
-      width: 100%;
-      font: inherit;
-      border-radius: .6rem
-    }
-
-    textarea {
-      min-height: 6rem;
-      margin: .25rem 0 1rem;
-      padding: .7rem;
-      background: transparent;
-      color: inherit;
-      border: 1px solid var(--line)
-    }
-
-    button {
-      border: 0;
-      padding: .85rem;
-      background: var(--accent);
-      color: #fff;
-      font-weight: 600
-    }
-
-    button:disabled {
-      opacity: .6
-    }
-
-    .live {
-      display: flex;
-      justify-content: space-between;
-      align-items: end
-    }
-
-    b {
-      font-size: 2.6rem;
-      line-height: 1;
-      display: block
-    }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Session feedback</title>
+<link rel="stylesheet" href="styles.css">
 </head>
-
 <body>
-  <main>
-    <h1>How was today’s session?</h1>
-    <p id="name"></p>
-    <section>
-      <fieldset id="stars">
-        <legend>Your rating</legend>
-      </fieldset>
-      <label for="comment">Comment (optional)</label>
-      <textarea id="comment" maxlength="500"></textarea>
-      <button id="send" disabled>Submit feedback</button>
-      <p id="msg" role="status"></p>
-    </section>
-    <section class="live" aria-live="polite">
-      <div><b id="avg">–</b>
-        <p>average out of 5</p>
-      </div>
-      <div><b id="count">0</b>
-        <p>responses</p>
-      </div>
-    </section>
-  </main>
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getFirestore, collection, doc, writeBatch, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-
-    // Paste your Firebase web app config here
-    const firebaseConfig = {
-      apiKey: "AIzaSyBAWA1twFbDxvLmfSuO7zMKR4Mgzn-Ia70",
-      authDomain: "feedback-app-20fe1.firebaseapp.com",
-      projectId: "feedback-app-20fe1",
-      storageBucket: "feedback-app-20fe1.firebasestorage.app",
-      messagingSenderId: "359957947194",
-      appId: "1:359957947194:web:c77bd0f996fa1fb3aea603"
-    };
-
-
-    const $ = id => document.getElementById(id);
-    // Each ?session=name link keeps its own results
-    const session = (new URLSearchParams(location.search).get("session") || "general").replace(/[^\w-]/g, "").slice(0, 60) || "general";
-    if (session !== "general") $("name").textContent = "Session: " + session;
-
-    for (let n = 5; n >= 1; n--)
-      $("stars").insertAdjacentHTML("beforeend",
-        `<input type="radio" name="r" id="s${n}" value="${n}"><label for="s${n}" aria-label="${n} star${n > 1 ? "s" : ""}">★</label>`);
-
-    if (firebaseConfig.projectId.startsWith("PASTE")) {
-      $("msg").textContent = "Setup needed: add your Firebase config to this file.";
-    } else {
-      const db = getFirestore(initializeApp(firebaseConfig));
-      const ratings = collection(db, "sessions", session, "ratings");
-      onSnapshot(ratings, snap => {
-        const total = snap.docs.reduce((s, d) => s + d.data().stars, 0);
-        $("count").textContent = snap.size;
-        $("avg").textContent = snap.size ? (total / snap.size).toFixed(1) : "–";
-      }, () => $("msg").textContent = "Couldn’t load results. Check your connection and refresh.");
-
-      $("send").disabled = false;
-      $("send").onclick = async () => {
-        const picked = document.querySelector("input[name=r]:checked");
-        if (!picked) { $("msg").textContent = "Tap a star to rate first."; return; }
-        $("send").disabled = true;
-        $("msg").textContent = "Sending…";
-        try {
-          const batch = writeBatch(db);
-          const ref = doc(ratings);
-          batch.set(ref, { stars: Number(picked.value) });
-          const text = $("comment").value.trim();
-          if (text) batch.set(doc(db, "sessions", session, "comments", ref.id), { text, stars: Number(picked.value) });
-          await batch.commit();
-          $("msg").textContent = "Feedback submitted. Thank you!";
-          $("send").textContent = "Submitted";
-        } catch {
-          $("msg").textContent = "Couldn’t submit. Please try again.";
-          $("send").disabled = false;
-        }
-      };
-    }
-  </script>
-</body>
-
-</html>
-
-<!-- <!doctype html>
-<html lang="en">
-</head>
-
-<body>
+<main>
   <h1 id="title">How was today's session?</h1>
-  <script type="module" src="script.js"></script>
-</body>
 
-</html> -->
+  <section class="card">
+    <div id="form">
+      <h2>Your rating</h2>
+      <div class="stars" id="stars" role="radiogroup" aria-label="Rating from 1 to 5 stars"></div>
+      <p class="hint" id="hint">Tap a star to rate.</p>
+      <label for="comment" class="hint" style="display:block;margin-top:12px">Comment (optional)</label>
+      <textarea id="comment" maxlength="500" placeholder="What worked well? What should change?"></textarea>
+      <p class="error" id="error" role="alert"></p>
+      <button class="submit" id="send" disabled>Send feedback</button>
+    </div>
+    <div class="thanks" id="thanks" hidden>
+      <strong>Thanks for your feedback.</strong>
+      <span class="hint">It now counts in the average below.</span>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Class rating</h2>
+    <div class="summary">
+      <div class="avg"><div class="num" id="avg">–</div><div class="count" id="count">No responses yet</div></div>
+      <div class="bars" id="bars"></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Responses by rating</h2>
+    <div class="chart" id="chart" role="img" aria-label="Responses by rating"></div>
+  </section>
+
+  <section class="card">
+    <h2>Recent comments</h2>
+    <div class="filters" id="filters" role="group" aria-label="Filter comments by rating"></div>
+    <ul id="comments"><li class="empty">No comments yet. Be the first.</li></ul>
+  </section>
+</main>
+
+<script type="module" src="script.js"></script>
+</body>
+</html>
